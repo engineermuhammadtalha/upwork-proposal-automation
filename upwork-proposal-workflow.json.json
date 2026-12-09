@@ -1,0 +1,844 @@
+{
+  "name": "Automate AI Upwork proposal generation with Apify, Google Gemini & Sheets",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "02a68e08-f337-46a2-9138-33756b1175da",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        384,
+        288
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "actorId": {
+          "__rl": true,
+          "value": "zxl6JzwzACkNsR5PQ",
+          "mode": "id"
+        }
+      },
+      "id": "50f03fe0-2cd1-433d-ace0-0871212e4b8e",
+      "name": "Run Upwork Actor for Listed Jobs",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        704,
+        288
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "apifyApi": {
+          "id": "UX5UKeArrWUBEp4X",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorId": {
+          "__rl": true,
+          "value": "zxl6JzwzACkNsR5PQ",
+          "mode": "id"
+        },
+        "customBody": "{\n  \"limit\": 5\n}"
+      },
+      "id": "af03a33b-8a2b-4de8-9bc3-449bca2bbdb2",
+      "name": "Get the Dataset from Upwork Actor",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        928,
+        288
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "apifyApi": {
+          "id": "UX5UKeArrWUBEp4X",
+          "name": "Apify account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak",
+          "mode": "list",
+          "cachedResultName": "upwork jobs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "skills",
+              "displayName": "skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proposal",
+              "displayName": "proposal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "81874180-3d83-4fa5-a987-afa372cbc7fa",
+      "name": "Add the Extracted Data in Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1296,
+        288
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W6uU35jocRqClfql",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "664aa803-01b3-4b20-be48-f09a1638e5e0",
+      "name": "Count the New Jobs",
+      "type": "n8n-nodes-base.summarize",
+      "position": [
+        1648,
+        288
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "New Upwork jobs found",
+        "emailType": "text",
+        "message": "The workflow found new Upwork jobs and added them to your Google Sheet.",
+        "options": {}
+      },
+      "id": "4d9ac1c4-6282-4da5-896b-bbe5daf25c12",
+      "name": "Send Email Notification",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2000,
+        288
+      ],
+      "webhookId": "e95c6565-2daf-40da-b24e-0e6b9a96b5ab",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sai0fFlGBMmI3hEc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          }
+        },
+        "options": {}
+      },
+      "id": "6dcdecfb-3f8e-487e-b0c8-889a48b32b49",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        672,
+        608
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e22cbe67-1913-4c17-bbc4-d10bfcc62ea2",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        1104,
+        1024
+      ],
+      "typeVersion": 1,
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "a7f47559-f06c-4171-bedb-466e51c16293",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1264,
+        1024
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak",
+          "mode": "list",
+          "cachedResultName": "upwork jobs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "7961258c-a3c4-407c-a090-62ab5122a1db",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        384,
+        608
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W6uU35jocRqClfql",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "379542ea-7ffa-4bb1-a128-bc743ace6b41",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1488,
+        608
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "Upwork proposal drafts are ready",
+        "message": "New proposal drafts were generated and saved in your Google Sheet. Please review them before sending.",
+        "options": {}
+      },
+      "id": "e1cab84b-cc51-4b3a-af52-13353aa537e5",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        2304,
+        608
+      ],
+      "webhookId": "9f3d4f7c-bf3f-4899-95a7-58c2de71e6aa",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sai0fFlGBMmI3hEc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldsToSummarize": {
+          "values": [
+            {
+              "field": "name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9c998e9d-0255-4c75-9653-edf4dee3dce8",
+      "name": "Summarize",
+      "type": "n8n-nodes-base.summarize",
+      "position": [
+        2016,
+        608
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak",
+          "mode": "list",
+          "cachedResultName": "upwork jobs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cmtyxPP5OXLhrnYNt8e3Uu9X53ZO7pe8MgWv3ZlZVak/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "skills",
+              "displayName": "skills",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "proposal",
+              "displayName": "proposal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cipherText",
+              "displayName": "cipherText",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "jobType",
+              "displayName": "jobType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "weeklyRetainerBudget",
+              "displayName": "weeklyRetainerBudget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hourlyBudgetMax",
+              "displayName": "hourlyBudgetMax",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hourlyBudgetMin",
+              "displayName": "hourlyBudgetMin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hourlyEngagementType",
+              "displayName": "hourlyEngagementType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contractorTier",
+              "displayName": "contractorTier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sourcingTimestamp",
+              "displayName": "sourcingTimestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "createTime",
+              "displayName": "createTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "publishTime",
+              "displayName": "publishTime",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "enterpriseJob",
+              "displayName": "enterpriseJob",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "personsToHire",
+              "displayName": "personsToHire",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "premium",
+              "displayName": "premium",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "totalApplicants",
+              "displayName": "totalApplicants",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hourlyEngagementDuration",
+              "displayName": "hourlyEngagementDuration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fixedPriceAmount",
+              "displayName": "fixedPriceAmount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fixedPriceEngagementDuration",
+              "displayName": "fixedPriceEngagementDuration",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "client",
+              "displayName": "client",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ffb67f93-53bd-4cbe-b82d-1ffee2ad0581",
+      "name": "Append or update row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1824,
+        608
+      ],
+      "typeVersion": 4.6,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W6uU35jocRqClfql",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Job Title: {{ $json.title }}\nJob Description: {{ $json.description }}\nBudget: {{ $json.budget }}\nSkills: {{ $json.skills }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "="
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "f3e374a5-e04c-4035-90a0-71eff46e3458",
+      "name": "Proposal Crafting",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        1104,
+        864
+      ],
+      "typeVersion": 1.7
+    }
+  ],
+  "pinData": {
+    "Append or update row in sheet": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ]
+  },
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Proposal Crafting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Proposal Crafting": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count the New Jobs": {
+      "main": [
+        [
+          {
+            "node": "Send Email Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Email Notification": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Proposal Crafting",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add the Extracted Data in Sheets": {
+      "main": [
+        [
+          {
+            "node": "Count the New Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Upwork Actor for Listed Jobs": {
+      "main": [
+        [
+          {
+            "node": "Get the Dataset from Upwork Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the Dataset from Upwork Actor": {
+      "main": [
+        [
+          {
+            "node": "Add the Extracted Data in Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Run Upwork Actor for Listed Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a068308e-f0a6-4cbe-a052-3e1aff8b03db",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ca82bf11108b04fd4ed09d63552e3cf8530c5059e10bb86bd1470fed0c12e0ba"
+  },
+  "nodeGroups": [],
+  "id": "DPwoQQ1PD2O9EzPU",
+  "tags": []
+}
